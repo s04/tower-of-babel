@@ -1,0 +1,16 @@
+{
+  "challengeSlug": "rle",
+  "difficulty": 2,
+  "floor": "01-zig",
+  "mode": "fixture",
+  "model": "seed/zig-0.16",
+  "provider": "seed",
+  "repairs": 0,
+  "routedModel": "seed/zig-0.16",
+  "runAt": "2026-12-15T04:19:32Z",
+  "slug": "seed-rle",
+  "status": "shipped",
+  "summary": "Foundation Zig 0.16 solution for Run-Length Encoding passing `zig test`.",
+  "testDurationSeconds": 0.52,
+  "title": "Run-Length Encoding"
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tower of Babel · Living World Atlas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #edf2f7; color: #142238; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+  .map-box, .log-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 16px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { margin: 0 0 12px; color: #475569; font-size: 13px; }
+  svg { width: 100%; height: auto; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-height: 460px; overflow: auto; }
+  li { border-left: 3px solid #1d4ed8; padding-left: 10px; }
+  .meta { font-size: 11px; color: #64748b; font-family: ui-monospace, monospace; }
+  li p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: #334155; }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="map-box">
+    <h1>Living World Atlas</h1>
+    <p class="sub">2 charted landmark(s). Every node is a schema-checked JSON turn added by a free model.</p>
+    <svg viewBox="0 0 800 500" role="img" aria-label="Living World map">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="800" height="500" fill="url(#grid)" />
+      <line x1="220" y1="170" x2="450" y2="290" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5" opacity="0.7" />
+      <g class="place" data-turn="1"><circle cx="220" cy="170" r="12" fill="#475569" stroke="#f8fafc" stroke-width="2.5" /><text x="220" y="174" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">1</text><text x="220" y="197" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Salt Spire</text></g><g class="place" data-turn="2"><circle cx="450" cy="290" r="12" fill="#0f766e" stroke="#f8fafc" stroke-width="2.5" /><text x="450" y="294" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">2</text><text x="450" y="317" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Reed Ferry</text></g>
+    </svg>
+  </section>
+  <section class="log-box">
+    <h1>Chronicle</h1>
+    <p class="sub">Newest turns first.</p>
+    <ul><li><div class="meta">Turn 1 · marsh · seed/world</div><strong>Reed Ferry</strong> (Bell-ringers and flatboat weavers)<p>A braided causeway now links the Salt Spire down to the warm reed channels. Travellers trade copper wire for dried peat and hand-drawn maps of the shifting shoals.</p></li>
+<li><div class="meta">Turn 2 · peak · seed/world</div><strong>Salt Spire</strong> (Lantern-bearers of the First Arch)<p>Surveyors carved a brass meridian into the chalk cliff above the tidal flats. Each dusk their lenses signal across the estuary to whatever settlement rises next.</p></li></ul>
+  </section>
+</div>
+</body>
+</html>

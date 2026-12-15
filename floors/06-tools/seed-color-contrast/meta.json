@@ -1,0 +1,14 @@
+{
+  "floor": "06-tools",
+  "mode": "fixture",
+  "model": "seed/tool",
+  "provider": "seed",
+  "repairs": 0,
+  "routedModel": "seed/tool",
+  "runAt": "2026-12-15T04:19:39Z",
+  "slug": "seed-color-contrast",
+  "specSlug": "color-contrast",
+  "status": "shipped",
+  "summary": "Foundation utility 'WCAG Color Contrast Checker' verified by Playwright behavioral assertions.",
+  "title": "WCAG Color Contrast Checker"
+}

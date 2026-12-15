@@ -1,0 +1,15 @@
+{
+  "bpm": 108,
+  "floor": "05-sound",
+  "mode": "fixture",
+  "model": "seed/webaudio",
+  "provider": "seed",
+  "repairs": 0,
+  "routedModel": "seed/webaudio",
+  "runAt": "2026-12-15T04:19:38Z",
+  "slug": "seed-pentatonic-chimes",
+  "status": "shipped",
+  "summary": "Foundation WebAudio FM chime patch verified non-silent via OfflineAudioContext.",
+  "theme": "pentatonic glass chimes",
+  "title": "Pentatonic Glass Chimes"
+}

@@ -1,0 +1,15 @@
+{
+  "floor": "02-toys",
+  "mode": "fixture",
+  "model": "seed/toy",
+  "provider": "seed",
+  "repairs": 0,
+  "routedModel": "seed/toy",
+  "runAt": "2026-12-15T04:19:33Z",
+  "slug": "seed-orbital-pendulum",
+  "spark": "orbital gravity + trail persistence",
+  "status": "shipped",
+  "summary": "Foundation interactive orbital particle canvas verified in headless Chromium.",
+  "title": "Orbital Pendulum Harmonics",
+  "visualStddev": 16.91
+}

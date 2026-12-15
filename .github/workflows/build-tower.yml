@@ -1,0 +1,148 @@
+name: Build Tower
+
+on:
+  schedule:
+    - cron: "37 13 * * *"
+  workflow_dispatch:
+    inputs:
+      floor:
+        description: "Floor to run (auto rotates 1 floor/day)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - all
+          - 01-zig
+          - 02-toys
+          - 03-world
+          - 04-shaders
+          - 05-sound
+          - 06-tools
+      mode:
+        description: "Run mode"
+        required: false
+        default: "live"
+        type: choice
+        options:
+          - live
+          - fixture
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: tower-of-babel-build
+      cancel-in-progress: false
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+      changed: ${{ steps.commit.outputs.changed }}
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      BABEL_API_URL: ${{ vars.BABEL_API_URL }}
+      BABEL_API_KEY: ${{ secrets.BABEL_API_KEY }}
+      BABEL_MODEL: ${{ vars.BABEL_MODEL }}
+      BABEL_FLOOR: ${{ github.event.inputs.floor || 'auto' }}
+      BABEL_MODE: ${{ github.event.inputs.mode || 'live' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Set up Zig 0.16.0
+        uses: mlugg/setup-zig@v2.2.1
+        with:
+          version: 0.16.0
+          use-cache: false
+
+      - name: Install Python dependencies and Chromium
+        run: |
+          uv sync
+          uv run playwright install chromium --with-deps
+
+      - name: Run Tower floor
+        id: run_floor
+        run: uv run python -m harness.run --floor "$BABEL_FLOOR" --mode "$BABEL_MODE"
+
+      - name: Upload run transcripts (14-day artifact, not committed to git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-run-artifacts
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Commit verified bricks
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add floors data
+          if git diff --cached --quiet; then
+            echo "No new Tower bricks to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: build tower floor (${{ steps.run_floor.outputs.floors || 'auto' }}) $(date -u +%F)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Capture revision
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    if: ${{ success() && needs.build.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
+    concurrency:
+      group: tower-of-babel-pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out deployed revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.revision }}
+          fetch-depth: 1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build static site
+        run: |
+          uv sync
+          uv run python -m harness.run --build-only
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

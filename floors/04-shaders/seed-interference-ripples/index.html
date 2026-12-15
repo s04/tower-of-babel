@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concentric Interference Ripples</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #090d16; color: #f8fafc; font-family: ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .hud { position: fixed; bottom: 14px; left: 16px; background: rgba(9, 13, 22, 0.78); border: 1px solid rgba(148, 163, 184, 0.3); padding: 8px 12px; border-radius: 6px; font-size: 12px; }
+  .hud strong { display: block; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud"><strong>Concentric Interference Ripples</strong>GLSL ES 3.00 · seed foundation</div>
+<script>
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl2");
+if (!gl) {
+  console.error("WebGL2 unavailable");
+  throw new Error("WebGL2 unavailable");
+}
+
+const vsSrc = `#version 300 es
+in vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+const fsSrc = "#version 300 es\nprecision highp float;\n\nuniform vec2 u_resolution;\nuniform float u_time;\nuniform vec2 u_mouse;\nout vec4 fragColor;\n\nvoid main() {\n    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);\n    float r = length(uv);\n    float a = atan(uv.y, uv.x);\n    float w1 = sin(r * 18.0 - u_time * 2.2 + cos(a * 6.0));\n    float w2 = cos((uv.x * 9.0 + sin(uv.y * 6.0 + u_time)) * 1.4);\n    float band = 0.5 + 0.5 * sin(w1 * 2.4 + w2 * 1.8);\n    vec3 deep = vec3(0.06, 0.14, 0.28);\n    vec3 cobalt = vec3(0.11, 0.36, 0.84);\n    vec3 brass = vec3(0.92, 0.65, 0.16);\n    vec3 col = mix(deep, cobalt, smoothstep(0.15, 0.72, band));\n    col = mix(col, brass, smoothstep(0.76, 0.98, band) * (1.0 - smoothstep(0.35, 0.95, r)));\n    fragColor = vec4(col, 1.0);\n}\n";
+
+function compile(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh) || "shader compile failed";
+    console.error("GLSL_COMPILE_ERROR: " + log);
+    throw new Error(log);
+  }
+  return sh;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+  const log = gl.getProgramInfoLog(prog) || "program link failed";
+  console.error("GLSL_LINK_ERROR: " + log);
+  throw new Error(log);
+}
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, "a_pos");
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const uRes = gl.getUniformLocation(prog, "u_resolution");
+const uTime = gl.getUniformLocation(prog, "u_time");
+const uMouse = gl.getUniformLocation(prog, "u_mouse");
+let mouse = [0.5, 0.5];
+
+window.addEventListener("mousemove", (e) => {
+  mouse = [e.clientX / Math.max(1, window.innerWidth), 1.0 - e.clientY / Math.max(1, window.innerHeight)];
+});
+
+function render(ms) {
+  const w = canvas.width = window.innerWidth;
+  const h = canvas.height = window.innerHeight;
+  gl.viewport(0, 0, w, h);
+  gl.useProgram(prog);
+  if (uRes) gl.uniform2f(uRes, w, h);
+  if (uTime) gl.uniform1f(uTime, 1.0 + ms * 0.001);
+  if (uMouse) gl.uniform2f(uMouse, mouse[0], mouse[1]);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

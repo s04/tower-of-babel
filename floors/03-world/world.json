@@ -1,0 +1,34 @@
+{
+  "events": [],
+  "places": [
+    {
+      "chronicle": "Surveyors carved a brass meridian into the chalk cliff above the tidal flats. Each dusk their lenses signal across the estuary to whatever settlement rises next.",
+      "connectsTo": "",
+      "id": "salt-spire",
+      "inhabitant": "Lantern-bearers of the First Arch",
+      "mode": "fixture",
+      "name": "Salt Spire",
+      "provider": "seed",
+      "routedModel": "seed/world",
+      "runAt": "2026-12-15T04:18:42Z",
+      "terrain": "peak",
+      "x": 220,
+      "y": 170
+    },
+    {
+      "chronicle": "A braided causeway now links the Salt Spire down to the warm reed channels. Travellers trade copper wire for dried peat and hand-drawn maps of the shifting shoals.",
+      "connectsTo": "salt-spire",
+      "id": "reed-ferry",
+      "inhabitant": "Bell-ringers and flatboat weavers",
+      "mode": "fixture",
+      "name": "Reed Ferry",
+      "provider": "seed",
+      "routedModel": "seed/world",
+      "runAt": "2026-12-15T04:18:42Z",
+      "terrain": "marsh",
+      "x": 450,
+      "y": 290
+    }
+  ],
+  "schemaVersion": 1
+}

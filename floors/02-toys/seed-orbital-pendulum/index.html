@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital Pendulum Harmonics</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  .hud { position: fixed; top: 14px; left: 16px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.3); padding: 10px 14px; border-radius: 6px; font-size: 13px; }
+  .hud strong { display: block; font-size: 15px; margin-bottom: 2px; color: #f8fafc; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><strong>Orbital Pendulum Harmonics</strong>Click to drop an attractor · Space to toggle trails</div>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let w = 0, h = 0, trails = true, t = 0;
+const attractors = [];
+const orbs = [];
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+  if (!attractors.length) {
+    attractors.push({ x: w * 0.38, y: h * 0.5 }, { x: w * 0.62, y: h * 0.5 });
+  }
+}
+window.addEventListener("resize", resize);
+resize();
+
+for (let i = 0; i < 42; i++) {
+  const angle = (i / 42) * Math.PI * 2;
+  const r = 110 + (i % 5) * 28;
+  orbs.push({
+    x: w * 0.5 + Math.cos(angle) * r,
+    y: h * 0.5 + Math.sin(angle) * r,
+    vx: -Math.sin(angle) * 2.1,
+    vy: Math.cos(angle) * 2.1,
+    hue: 195 + (i * 4) % 140
+  });
+}
+
+canvas.addEventListener("click", (e) => {
+  attractors.push({ x: e.clientX, y: e.clientY });
+  if (attractors.length > 5) attractors.shift();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space") trails = !trails;
+});
+
+function tick() {
+  t += 0.016;
+  ctx.fillStyle = trails ? "rgba(15, 23, 42, 0.14)" : "#0f172a";
+  ctx.fillRect(0, 0, w, h);
+
+  for (const a of attractors) {
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fill();
+  }
+
+  for (const o of orbs) {
+    for (const a of attractors) {
+      const dx = a.x - o.x, dy = a.y - o.y;
+      const distSq = Math.max(900, dx * dx + dy * dy);
+      const force = 160 / distSq;
+      o.vx += dx * force;
+      o.vy += dy * force;
+    }
+    o.vx *= 0.996;
+    o.vy *= 0.996;
+    o.x += o.vx;
+    o.y += o.vy;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = `hsl(${o.hue}, 85%, 64%)`;
+    ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

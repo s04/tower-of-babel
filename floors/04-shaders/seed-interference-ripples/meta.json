@@ -1,0 +1,15 @@
+{
+  "floor": "04-shaders",
+  "mode": "fixture",
+  "model": "seed/glsl",
+  "provider": "seed",
+  "repairs": 0,
+  "routedModel": "seed/glsl",
+  "runAt": "2026-12-15T04:19:36Z",
+  "slug": "seed-interference-ripples",
+  "status": "shipped",
+  "summary": "Foundation GLSL ES 3.00 interference shader compiled and rendered via WebGL2.",
+  "theme": "concentric interference ripples",
+  "title": "Concentric Interference Ripples",
+  "visualStddev": 53.94
+}
